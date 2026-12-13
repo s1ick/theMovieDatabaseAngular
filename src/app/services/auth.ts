@@ -1,3 +1,4 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Injectable, inject, signal } from '@angular/core';
 import {
   Auth,
@@ -7,7 +8,7 @@ import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
   signOut,
-  User
+  User,
 } from '@angular/fire/auth';
 
 interface AppUser {
@@ -18,7 +19,7 @@ interface AppUser {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
   private auth = inject(Auth);
@@ -29,13 +30,13 @@ export class AuthService {
   user$ = authState(this.auth);
 
   constructor() {
-    this.user$.subscribe((user: User | null) => {
+    this.user$.pipe(takeUntilDestroyed()).subscribe((user: User | null) => {
       if (user) {
         this.user.set({
           uid: user.uid,
           email: user.email,
           displayName: user.displayName,
-          photoURL: user.photoURL
+          photoURL: user.photoURL,
         });
       } else {
         this.user.set(null);

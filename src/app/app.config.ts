@@ -1,60 +1,40 @@
-import { ApplicationConfig, provideZoneChangeDetection, isDevMode } from '@angular/core';
-import { provideRouter } from '@angular/router';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { provideAnimations } from '@angular/platform-browser/animations';
+import { ApplicationConfig, Component, inject } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
 import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { getAuth, provideAuth } from '@angular/fire/auth';
 import { getFirestore, provideFirestore } from '@angular/fire/firestore';
-
-import { routes } from './app.routes';
 import { environment } from '../environments/environment';
+import { AuthService } from './services/auth';
+import { FavoritesService } from './services/favorites';
+import { CloudFavorites } from './services/cloud-favorites';
+import { HeaderComponent } from './components/header/header';
+import { AuthComponent } from './components/auth/auth';
+import { LibraryComponent } from './app';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideZoneChangeDetection({
-      eventCoalescing: true,
-      runCoalescing: true
-    }),
-    provideRouter(routes),
     provideHttpClient(),
-    provideAnimations(),
-
-    // Firebase
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideAuth(() => getAuth()),
-    provideFirestore(() => {
-      const firestore = getFirestore();
-      return firestore;
-    })
-  ]
+    provideFirestore(() => getFirestore()),
+    { provide: FavoritesService, useClass: CloudFavorites },
+  ],
 };
 
-if (typeof window !== 'undefined' && 'serviceWorker' in navigator && !isDevMode()) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/service-worker.js')
-      .then(registration => {
-        console.log('✅ Service Worker зарегистрирован:', registration);
-
-        registration.onupdatefound = () => {
-          const installingWorker = registration.installing;
-          if (installingWorker) {
-            installingWorker.onstatechange = () => {
-              if (installingWorker.state === 'installed') {
-                if (navigator.serviceWorker.controller) {
-                  console.log('🔄 Доступна новая версия приложения');
-                  if (confirm('Доступна новая версия приложения. Обновить?')) {
-                    window.location.reload();
-                  }
-                } else {
-                  console.log('✅ Приложение готово к работе оффлайн');
-                }
-              }
-            };
-          }
-        };
-      })
-      .catch(error => {
-        console.error('❌ Ошибка регистрации Service Worker:', error);
-      });
-  });
+@Component({
+  selector: 'app-root',
+  imports: [HeaderComponent, AuthComponent, LibraryComponent],
+  template: `
+    <app-header />
+    @if (auth.loading()) {
+      <p role="status">Loading…</p>
+    } @else if (auth.user()) {
+      <app-library />
+    } @else {
+      <app-auth />
+    }
+  `,
+})
+export class AppComponent {
+  readonly auth = inject(AuthService);
 }

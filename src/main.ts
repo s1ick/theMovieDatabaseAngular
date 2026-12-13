@@ -1,11 +1,17 @@
+import { isDevMode } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { AppComponent } from './app/app';
-import { appConfig } from './app/app.config';
+import { demo } from './environments/mode';
 
-window.addEventListener('unhandledrejection', event => {
-  console.error('Unhandled promise rejection:', event.reason);
-  event.preventDefault();
-});
+async function start() {
+  const { AppComponent, appConfig } = demo
+    ? await import('./app/demo')
+    : await import('./app/app.config');
+  await bootstrapApplication(AppComponent, appConfig);
+  if (!isDevMode() && 'serviceWorker' in navigator) {
+    navigator.serviceWorker
+      .register(new URL('service-worker.js', document.baseURI))
+      .catch(() => console.warn('Offline cache unavailable.'));
+  }
+}
 
-bootstrapApplication(AppComponent, appConfig)
-  .catch(err => console.error('Bootstrap error:', err));
+start().catch((error) => console.error('Bootstrap failed', error));

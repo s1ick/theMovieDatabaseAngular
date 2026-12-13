@@ -1,9 +1,9 @@
 <div
   class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-all cursor-pointer transform transition-transform duration-200 hover:-translate-y-1 h-full flex flex-col"
-  (click)="onCardClick()"
+  role="button" tabindex="0" (keydown.enter)="onCardClick()" (keydown.space)="$event.preventDefault(); onCardClick()" (click)="onCardClick()"
 >
   <img
-    [src]="getImageSource()"
+    [src]="poster(movie().poster)"
     [alt]="movie().title"
     class="w-full h-64 object-cover flex-shrink-0"
     loading="lazy"
@@ -15,7 +15,7 @@
     <p class="text-gray-600 text-sm mt-1">{{ movie().year }}</p>
 
     @if (movie().genre) {
-    <p class="text-gray-500 text-xs mt-2 truncate">{{ movie().genre.split(', ')[0] }}</p>
+    <p class="text-gray-500 text-xs mt-2 truncate">{{ movie().genre?.split(', ')?.[0] }}</p>
     }
   </div>
 </div>

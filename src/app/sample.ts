@@ -1,0 +1,53 @@
+import type { Movie } from './services/movie';
+
+// Local examples only. Ratings are snapshots.
+export const sample: Movie[] = [
+  {
+    id: 'tt1160419',
+    title: 'Dune',
+    year: '2021',
+    director: 'Denis Villeneuve',
+    genre: 'Adventure, Sci-Fi',
+    runtime: '155 min',
+    imdbRating: '8.0',
+    plot: 'A young heir travels to Arrakis, a desert world with a contested future.',
+    poster: 'tt1160419.svg',
+    type: 'movie',
+  },
+  {
+    id: 'tt0816692',
+    title: 'Interstellar',
+    year: '2014',
+    director: 'Christopher Nolan',
+    genre: 'Drama, Sci-Fi',
+    runtime: '169 min',
+    imdbRating: '8.7',
+    plot: 'A crew leaves a struggling Earth to search for another home.',
+    poster: 'tt0816692.svg',
+    type: 'movie',
+  },
+  {
+    id: 'tt2543164',
+    title: 'Arrival',
+    year: '2016',
+    director: 'Denis Villeneuve',
+    genre: 'Drama, Sci-Fi',
+    runtime: '116 min',
+    imdbRating: '7.9',
+    plot: 'A linguist studies an unfamiliar language after visitors reach Earth.',
+    poster: 'tt2543164.svg',
+    type: 'movie',
+  },
+  {
+    id: 'tt2278388',
+    title: 'The Grand Budapest Hotel',
+    year: '2014',
+    director: 'Wes Anderson',
+    genre: 'Adventure, Comedy',
+    runtime: '99 min',
+    imdbRating: '8.1',
+    plot: 'A concierge and his young colleague become entangled in an inheritance dispute.',
+    poster: 'tt2278388.svg',
+    type: 'movie',
+  },
+];

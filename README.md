@@ -1,79 +1,35 @@
-# 🎬 Movie Finder — Angular Edition
+# Movie Finder · Angular
 
-[![Angular](https://img.shields.io/badge/Angular-20-DD0031?logo=angular&logoColor=white)](https://angular.dev/)
-[![Firebase](https://img.shields.io/badge/Firebase-Authentication-orange?logo=firebase)](https://firebase.google.com/)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4-38BDF8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+Поиск фильмов, карточки с описанием, избранное, рекомендации и CSV. Без настройки доступна локальная подборка из четырёх фильмов. Попробуйте найти Dune или Arrival. В этом режиме избранное сбрасывается при перезагрузке.
 
-> Тестовое задание: каталог фильмов на **Angular** с поиском, избранным и авторизацией.
-> **https://github.com/s1ick/theMovieDatabaseAngular**
+## Подключение OMDb и Firebase
 
----
+Скопируйте `src/environments/environment.example.ts` в `src/environments/environment.local.ts` и укажите клиентские параметры. В Firebase включите Email/Password и Google, создайте Firestore и ограничьте доступ к личным данным по UID. Используйте `npm start -- --configuration local` для разработки или `npm run build -- --configuration production,local` для публикации.
 
-## 🚀 Быстрый запуск
+Клиентские настройки видны в собранном коде. Применяйте ограничения API и правила Firestore. Секреты храните на сервере. Production-сборка рассчитана на путь `/theMovieDatabaseAngular/`.
 
-```bash
-# Установка зависимостей
-npm install
+## Запуск
 
-# Запуск проекта
+```sh
+npm ci
 npm start
 ```
 
-После запуска приложение откроется по адресу:  
-👉 **http://localhost:4200**
+Команда `npm run build` создаёт production-сборку.
 
----
+## Проверка в Chromium
 
-## 🔐 Тестовый аккаунт
+После сборки выполните команды из корня проекта. Playwright устанавливается отдельно от зависимостей приложения.
 
-**Логин:** `admin@admin.ru`  
-**Пароль:** `123456`
-
----
-
-## 📱 Основные функции
-
-- 🔍 Поиск фильмов через **OMDb API**  
-- ❤️ Добавление в **избранное** с сохранением в **Firebase**  
-- 👤 Авторизация (**Email / Google**)  
-- 📱 Полностью **адаптивный дизайн**  
-- 🖼 Заглушки для **битых постеров**  
-- 📥 **Экспорт избранного в CSV**
-
----
-
-## 🛠 Используемые технологии
-
-| Технология | Назначение |
-|-------------|------------|
-| **Angular 20** | Фреймворк фронтенда |
-| **Firebase** | Аутентификация и база данных |
-| **Tailwind CSS** | Современные стили |
-| **TypeScript** | Строгая типизация |
-| **RxJS** | Реактивные и асинхронные операции |
-
----
-
-## 📁 Структура проекта
-
-```
-src/
-├── components/     # Компоненты интерфейса
-├── services/       # Бизнес-логика и работа с API
-└── environments/   # Настройки и ключи
+```sh
+npm install --prefix e2e --no-save playwright@1.56.1
+npx --prefix e2e playwright install chromium
+node e2e/smoke.cjs
 ```
 
----
+Тест открывает собранные файлы в браузере, перехватывает сетевые запросы и проверяет основной сценарий и ширину страницы на мобильном экране. Можно указать установленный Chromium через переменную `CHROMIUM_PATH`.
+Для проверки используйте деморежим без клиентских ключей.
 
-## 🔑 API Ключи
-
-В проекте используются реальные ключи для интеграций:
-
-- **Firebase** — аутентификация и хранение данных  
-- **OMDb API** — поиск фильмов по названию
-
----
 # 🧠 Ответы на тестовые вопросы — Frontend Developer (Junior)
 
 ---

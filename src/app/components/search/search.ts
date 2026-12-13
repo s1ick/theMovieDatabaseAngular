@@ -5,24 +5,21 @@ import { FormsModule } from '@angular/forms';
 @Component({
   selector: 'app-search',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule
-  ],
+  imports: [CommonModule, FormsModule],
   templateUrl: './search.html',
 })
 export class SearchComponent {
-  search = output<string>();
+  querySubmitted = output<string>();
   searchTerm = signal('');
   searchInput = viewChild<ElementRef>('searchInput');
 
   onSearch(): void {
-    this.search.emit(this.searchTerm());
+    this.querySubmitted.emit(this.searchTerm());
   }
 
   onClear(): void {
     this.searchTerm.set('');
-    this.search.emit('');
+    this.querySubmitted.emit('');
     this.searchInput()?.nativeElement.focus();
   }
 

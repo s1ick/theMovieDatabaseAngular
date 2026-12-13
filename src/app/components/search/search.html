@@ -1,8 +1,8 @@
 <div class="max-w-2xl mx-auto">
   <div class="flex gap-2">
-    <div class="relative flex-1">
+    <div class="relative flex-1 min-w-0">
       <input
-        type="text"
+        type="search" aria-label="Search movies"
         [(ngModel)]="searchTerm"
         (keyup)="onKeyPress($event)"
         #searchInput
