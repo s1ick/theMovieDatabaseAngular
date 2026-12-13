@@ -1,13 +1,12 @@
 import { Injectable, inject, computed, signal } from '@angular/core';
 import { FavoritesService, FavoriteMovie } from './favorites';
-import { MovieService, Movie } from './movie';
+import { Movie } from './movie';
 
 @Injectable({
   providedIn: 'root'
 })
 export class RecommendationsService {
   private favoritesService = inject(FavoritesService);
-  private movieService = inject(MovieService);
 
   private allMoviesState = signal<Movie[]>([]);
 
@@ -20,16 +19,14 @@ export class RecommendationsService {
     const userPreferences = this.extractGenres(favorites);
     const currentYear = new Date().getFullYear();
 
-    const uniqueMovies = allMovies.filter((movie, index, self) =>
-      index === self.findIndex(m => m.id === movie.id) &&
-      !favorites.some(fav => fav.id === movie.id)
-    );
+    const favoriteIds = new Set(favorites.map(movie => movie.id));
+    const uniqueMovies = allMovies.filter(movie => !favoriteIds.has(movie.id));
 
     const scoredMovies = uniqueMovies.map(movie => {
       let score = 0;
 
-      if (movie.genre) {
-        movie.genre.split(', ').forEach(genre => {
+      if (movie.genre && movie.genre !== 'N/A') {
+        movie.genre.split(/,\s*/).forEach(genre => {
           score += (userPreferences[genre] || 0);
         });
       }
@@ -42,47 +39,28 @@ export class RecommendationsService {
       return { ...movie, score };
     });
 
-    const sorted = scoredMovies.sort((a, b) => {
-      if (b.score !== a.score) return b.score - a.score;
-      return (a.id.charCodeAt(0) - b.id.charCodeAt(0)) * (Math.random() > 0.5 ? 1 : -1);
-    });
-
-    return this.getUniqueRecommendations(sorted.slice(0, 15));
+    return scoredMovies.sort((a, b) => b.score - a.score).slice(0, 10);
   });
 
-  addMoviesToCatalog(movies: Movie[]) {
-    const currentMovies = this.allMoviesState();
-    const newMovies = movies.filter(m =>
-      !currentMovies.some(cm => cm.id === m.id)
-    );
-    this.allMoviesState.set([...currentMovies, ...newMovies]);
+  addMoviesToCatalog(movies: Movie[]): void {
+    this.allMoviesState.update(current => {
+      const byId = new Map(current.map(movie => [movie.id, movie]));
+      for (const movie of movies) byId.set(movie.id, movie);
+      return Array.from(byId.values());
+    });
   }
 
   private extractGenres(favorites: FavoriteMovie[]): Record<string, number> {
-    const genreCount: Record<string, number> = {};
+    const genreCount: Record<string, number> = Object.create(null);
 
     favorites.forEach(movie => {
-      if (movie.genre) {
-        movie.genre.split(', ').forEach(genre => {
+      if (movie.genre && movie.genre !== 'N/A') {
+        movie.genre.split(/,\s*/).forEach(genre => {
           genreCount[genre] = (genreCount[genre] || 0) + 1;
         });
       }
     });
 
     return genreCount;
-  }
-
-  private getUniqueRecommendations(movies: any[]): any[] {
-    const seen = new Set();
-    const result = [];
-
-    for (const movie of movies) {
-      if (!seen.has(movie.id)) {
-        seen.add(movie.id);
-        result.push(movie);
-      }
-    }
-
-    return result.slice(0, 10);
   }
 }

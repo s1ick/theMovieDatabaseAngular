@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, tap, map } from 'rxjs';
+import { Observable, tap, map, finalize } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface Movie {
@@ -74,13 +74,13 @@ export class MovieService {
               this.moviesState.set([]);
               this.errorState.set(response.Error || 'No movies found');
             }
-            this.loadingState.set(false);
           },
-          error: (error) => {
+          error: () => {
+            this.moviesState.set([]);
             this.errorState.set('Search failed');
-            this.loadingState.set(false);
           }
-        })
+        }),
+        finalize(() => this.loadingState.set(false))
       );
   }
 

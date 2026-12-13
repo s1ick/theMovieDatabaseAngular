@@ -1,7 +1,9 @@
 import { Component, inject, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-import { MovieService } from '../../services/movie';
+import { Subject, switchMap, of, catchError, map } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Movie, MovieService } from '../../services/movie';
 import { RecommendationsService } from '../../services/recommendations';
 import { SearchComponent } from '../search/search';
 import { MovieCardComponent } from '../movie-card/movie-card';
@@ -20,61 +22,42 @@ export class HomeComponent {
   private movieService = inject(MovieService);
   private recommendationsService = inject(RecommendationsService);
 
-  onSearch = output<any[]>();
-  movieSelected = output<string>();
+  readonly onSearch = output<Movie[]>();
+  readonly movieSelected = output<string>();
+  readonly error = signal<string | null>(null);
+  readonly localMovies = signal<Movie[]>([]);
+  private readonly queries = new Subject<string>();
 
-  error = signal<string | null>(null);
-  localMovies = signal<any[]>([]);
-
-  async handleSearch(query: string) {
-    try {
-      if (!query.trim()) {
-        this.localMovies.set([]);
-        this.onSearch.emit([]);
+  constructor() {
+    this.queries.pipe(
+      switchMap(query => {
         this.error.set(null);
-        return;
-      }
-
-      this.movieService.searchMovies(query, 1).subscribe({
-        next: (response) => {
-          if (response.Response === 'True') {
-            const results = response.Search.map((movie: any) => ({
-              id: movie.imdbID,
-              title: movie.Title,
-              year: movie.Year,
-              poster: movie.Poster,
-              type: movie.Type,
-              genre: movie.Genre
-            }));
-
-            this.localMovies.set(results);
-            this.onSearch.emit(results);
-            this.error.set(null);
-
-            this.recommendationsService.addMoviesToCatalog(results);
-          } else {
-            this.localMovies.set([]);
-            this.onSearch.emit([]);
-            this.error.set(response.Error || 'No movies found');
-          }
-        },
-        error: (err) => {
-          console.error('Search error:', err);
-          this.error.set('Failed to search movies. Please try again.');
-          this.localMovies.set([]);
-          this.onSearch.emit([]);
+        if (!query) {
+          this.movieService.clearAll();
+          return of({ results: [], error: null });
         }
-      });
-
-    } catch (err) {
-      console.error('Search error:', err);
-      this.error.set('Failed to search movies. Please try again.');
-      this.localMovies.set([]);
-      this.onSearch.emit([]);
-    }
+        return this.movieService.searchMovies(query, 1).pipe(
+          map(response => ({
+            results: response.Response === 'True' ? this.movieService.movies() : [],
+            error: response.Response === 'True' ? null : response.Error || 'No movies found'
+          })),
+          catchError(() => of({ results: [], error: 'Failed to search movies. Please try again.' }))
+        );
+      }),
+      takeUntilDestroyed()
+    ).subscribe(({ results, error }) => {
+      this.localMovies.set(results);
+      this.onSearch.emit(results);
+      this.error.set(error);
+      if (results.length) this.recommendationsService.addMoviesToCatalog(results);
+    });
   }
 
-  onSelectMovie(movieId: string) {
+  handleSearch(query: string): void {
+    this.queries.next(query.trim());
+  }
+
+  onSelectMovie(movieId: string): void {
     this.movieSelected.emit(movieId);
   }
 }
