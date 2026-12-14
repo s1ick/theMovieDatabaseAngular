@@ -1,5 +1,7 @@
 # Movie Finder · Angular
 
+[![Сборка и тесты](https://github.com/s1ick/theMovieDatabaseAngular/actions/workflows/build.yml/badge.svg)](https://github.com/s1ick/theMovieDatabaseAngular/actions/workflows/build.yml)
+
 Поиск фильмов, карточки с описанием, избранное, рекомендации и CSV. Без настройки доступна локальная подборка из четырёх фильмов. Попробуйте найти Dune или Arrival. В этом режиме избранное сбрасывается при перезагрузке.
 
 ## Подключение OMDb и Firebase
